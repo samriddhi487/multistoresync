@@ -1,0 +1,36 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "70f51464eb32802f274edf4ded77ed08"
+name = "multi-store-sync"
+embedded = true
+
+application_url = "https://multi-store-sync.vercel.app/"
+
+[auth]
+redirect_urls = [
+  "https://multi-store-sync.vercel.app/auth/callback",
+  "https://multi-store-sync.vercel.app/auth/shopify/callback",
+  "https://multi-store-sync.vercel.app/api/auth/callback"
+]
+
+[webhooks]
+api_version = "2027-01"
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/uninstalled"
+  topics = [ "app/uninstalled" ]
+
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/scopes_update"
+  topics = [ "app/scopes_update" ]
+
+  [[webhooks.subscriptions]]
+  topics = [ "products/create", "products/update", "inventory_levels/update" ]
+  uri = "/webhooks/sync"
+  
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_products,write_products,read_inventory,write_inventory,read_locations,read_orders,read_customers,write_customers,read_publications,write_publications"
+
+[build]
+automatically_update_urls_on_dev = true
