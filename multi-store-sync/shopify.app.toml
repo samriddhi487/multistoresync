@@ -4,7 +4,7 @@ client_id = "70f51464eb32802f274edf4ded77ed08"
 name = "multi-store-sync"
 embedded = true
 
-application_url = "https://multi-store-sync.vercel.app/"
+application_url = "https://multi-store-sync.vercel.app"
 
 [auth]
 redirect_urls = [
