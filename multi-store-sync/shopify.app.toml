@@ -7,14 +7,12 @@ embedded = true
 application_url = "https://multi-store-sync.vercel.app"
 
 [auth]
+[auth]
 redirect_urls = [
-  "https://multi-store-sync.vercel.app/auth/callback",
-  "https://multi-store-sync.vercel.app/auth/shopify/callback",
-  "https://multi-store-sync.vercel.app/api/auth/callback"
+  "https://multi-store-sync.vercel.app/auth/callback"
 ]
-
 [webhooks]
-api_version = "2027-01"
+api_version = "2026-07"
 
   [[webhooks.subscriptions]]
   uri = "/webhooks/app/uninstalled"
