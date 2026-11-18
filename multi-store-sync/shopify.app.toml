@@ -7,7 +7,7 @@ embedded = true
 application_url = "https://multi-store-sync.vercel.app"
 
 [auth]
-[auth]
+
 redirect_urls = [
   "https://multi-store-sync.vercel.app/auth/callback"
 ]
