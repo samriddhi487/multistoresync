@@ -160,6 +160,12 @@ export const action = async ({ request }) => {
       };
     }
     const shop = `${handle}.myshopify.com`;
+    const hasMaster = await prisma.storeConfig.findFirst({
+      where: { role: "master" },
+    });
+    if (!hasMaster) {
+      return { addError: "Set your master store first, then add child stores." };
+    }
     const existing = await prisma.storeConfig.findUnique({ where: { shop } });
     if (existing) {
       return {
@@ -188,11 +194,14 @@ export const action = async ({ request }) => {
   const shop = String(form.get("shop"));
   const role = String(form.get("role"));
 
-  if (role === "master") {
-    const existingMaster = await prisma.storeConfig.findFirst({
-      where: { role: "master" },
-    });
-    if (existingMaster) return { error: "A master store is already set." };
+  const existingMaster = await prisma.storeConfig.findFirst({
+    where: { role: "master" },
+  });
+  if (role === "master" && existingMaster) {
+    return { error: "A master store is already set." };
+  }
+  if (role === "child" && !existingMaster) {
+    return { error: "Set your master store first, then add child stores." };
   }
 
   const account =
@@ -591,7 +600,7 @@ function ChildPanel({ config, master, installLink }) {
   );
 }
 
-function AddPanel({ available, onAdded }) {
+function AddPanel({ available, onAdded, hasMaster }) {
   const urlFetcher = useFetcher();
   const addFetcher = useFetcher();
   const shopify = useAppBridge();
@@ -628,6 +637,7 @@ function AddPanel({ available, onAdded }) {
 
   return (
     <>
+    {hasMaster && (
       <s-section heading="Add a child store">
         <s-stack direction="block" gap="base">
           <s-paragraph>
@@ -656,7 +666,7 @@ function AddPanel({ available, onAdded }) {
           </s-stack>
         </s-stack>
       </s-section>
-
+      )}
       <s-section heading="Stores with the app installed">
         <s-stack direction="block" gap="base">
           {addFetcher.data?.error && (
@@ -685,12 +695,14 @@ function AddPanel({ available, onAdded }) {
               >
                 Set as master
               </s-button>
-              <s-button
-                onClick={() => addInstalled(shop, "child")}
-                loading={addFetcher.state !== "idle"}
-              >
-                Add as child
-              </s-button>
+              {hasMaster && (
+                <s-button
+                  onClick={() => addInstalled(shop, "child")}
+                  loading={addFetcher.state !== "idle"}
+                >
+                  Add as child
+                </s-button>
+              )}
             </s-stack>
           ))}
         </s-stack>
@@ -771,8 +783,11 @@ export default function Settings() {
       </s-section>
 
       {current === ADD_TAB && (
-        <AddPanel available={available} onAdded={(shop) => setTab(shop)} />
-      )}
+        <AddPanel
+          available={available}
+          hasMaster={!!master}
+          onAdded={(shop) => setTab(shop)}
+        />      )}
       {currentChild && (
         <ChildPanel
           key={currentChild.id}
